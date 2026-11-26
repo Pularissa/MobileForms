@@ -101,7 +101,7 @@ function RegistrationForm() {
     let e: any = {};
 
     if (name.trim().length < 3) {
-      e.name = "Full name must have at least 3 characters.";
+      e.name = "Full name is required.";
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -534,6 +534,204 @@ function CheckoutForm() {
 }
 
 // ===============================
+// 5. HOSPITAL APPOINTMENT FORM
+// ===============================
+
+function AppointmentForm() {
+  const [patientName, setPatientName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [department, setDepartment] = useState("");
+  const [doctor, setDoctor] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [reason, setReason] = useState("");
+  const [errors, setErrors] = useState<any>({});
+
+  const validate = () => {
+    const e: any = {};
+
+    if (!patientName.trim()) e.patientName = "Patient name is required.";
+    if (!/^\+?[0-9]{9,15}$/.test(phone.trim())) {
+      e.phone = "Enter a valid phone number.";
+    }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      e.email = "Enter a valid email address.";
+    }
+    if (!department) e.department = "Select a department.";
+    if (!doctor) e.doctor = "Select a doctor.";
+    if (!date.trim()) e.date = "Appointment date is required.";
+    if (!time) e.time = "Select an appointment time.";
+    if (reason.trim().length < 10) {
+      e.reason = "Reason for visit must contain at least 10 characters.";
+    }
+
+    const parts = date.split("/");
+    if (date.trim() && parts.length === 3) {
+      const [day, month, year] = parts.map(Number);
+      const selectedDate = new Date(year, month - 1, day);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (
+        !Number.isFinite(selectedDate.getTime()) ||
+        selectedDate.getFullYear() !== year ||
+        selectedDate.getMonth() !== month - 1 ||
+        selectedDate.getDate() !== day ||
+        selectedDate < today
+      ) {
+        e.date = "Appointment date cannot be in the past.";
+      }
+    } else if (date.trim()) {
+      e.date = "Use the format DD/MM/YYYY.";
+    }
+
+    setErrors(e);
+    if (Object.keys(e).length === 0) {
+      Alert.alert(
+        "Appointment Confirmed",
+        `Your appointment with ${doctor} is scheduled for ${date} at ${time}.`
+      );
+    }
+  };
+
+  return (
+    <View>
+      <Text style={styles.heading}>Hospital Appointment</Text>
+      <Text style={styles.description}>
+        Request an appointment with the hospital.
+      </Text>
+
+      <Field label="Patient Name" value={patientName}
+        onChangeText={setPatientName} error={errors.patientName} />
+      <Field label="Phone Number" value={phone}
+        onChangeText={setPhone} error={errors.phone}
+        keyboardType="phone-pad" />
+      <Field label="Email (Optional)" value={email}
+        onChangeText={setEmail} error={errors.email}
+        keyboardType="email-address" />
+
+      <Options title="Department"
+        options={["Cardiology", "General Medicine", "Pediatrics", "Orthopedics"]}
+        selected={department} onSelect={(value: string) => {
+          setDepartment(value);
+          setDoctor("");
+        }} />
+      {errors.department && <Text style={styles.error}>{errors.department}</Text>}
+
+      <Options title="Doctor"
+        options={department
+          ? [`Dr. ${department} Specialist`, "Dr. Smith"]
+          : ["Select a department first"]}
+        selected={doctor} onSelect={(value: string) => {
+          if (department) setDoctor(value);
+        }} />
+      {errors.doctor && <Text style={styles.error}>{errors.doctor}</Text>}
+
+      <Field label="Appointment Date (DD/MM/YYYY)" value={date}
+        onChangeText={setDate} error={errors.date} />
+      <Options title="Appointment Time"
+        options={["09:00 AM", "11:30 AM", "02:00 PM", "04:30 PM"]}
+        selected={time} onSelect={setTime} />
+      {errors.time && <Text style={styles.error}>{errors.time}</Text>}
+
+      <Field label="Reason for Visit" value={reason}
+        onChangeText={setReason} error={errors.reason}
+        placeholder="Minimum 10 characters" />
+
+      <TouchableOpacity style={styles.submit} onPress={validate}>
+        <Text style={styles.submitText}>Request Appointment</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+// ===============================
+// 6. JOB APPLICATION FORM
+// ===============================
+
+function JobApplicationForm() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [position, setPosition] = useState("");
+  const [education, setEducation] = useState("");
+  const [experience, setExperience] = useState("");
+  const [coverLetter, setCoverLetter] = useState("");
+  const [cv, setCv] = useState("");
+  const [errors, setErrors] = useState<any>({});
+
+  const validate = () => {
+    const e: any = {};
+
+    if (!name.trim()) e.name = "Full name is required.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      e.email = "Email address is invalid.";
+    }
+    if (!/^\+?[0-9]{9,15}$/.test(phone.trim())) {
+      e.phone = "Enter a valid phone number.";
+    }
+    if (!position.trim()) e.position = "Position is required.";
+    if (!education) e.education = "Select an education level.";
+
+    if (
+      experience.trim() === "" ||
+      !Number.isFinite(Number(experience)) ||
+      Number(experience) < 0
+    ) {
+      e.experience = "Years of experience must be 0 or greater.";
+    }
+    if (coverLetter.trim().length < 50) {
+      e.coverLetter = "Cover letter must contain at least 50 characters.";
+    }
+    if (!cv.trim()) e.cv = "A CV or resume is required.";
+
+    setErrors(e);
+    if (Object.keys(e).length === 0) {
+      Alert.alert("Application Submitted Successfully", "Your job application has been submitted.");
+    }
+  };
+
+  return (
+    <View>
+      <Text style={styles.heading}>Job Application</Text>
+      <Text style={styles.description}>
+        Apply for a position with the company.
+      </Text>
+
+      <Field label="Full Name" value={name}
+        onChangeText={setName} error={errors.name} />
+      <Field label="Email" value={email}
+        onChangeText={setEmail} error={errors.email}
+        keyboardType="email-address" />
+      <Field label="Phone" value={phone}
+        onChangeText={setPhone} error={errors.phone}
+        keyboardType="phone-pad" />
+      <Field label="Position" value={position}
+        onChangeText={setPosition} error={errors.position} />
+
+      <Options title="Education Level"
+        options={["Certificate", "Diploma", "Bachelor's Degree", "Master's Degree"]}
+        selected={education} onSelect={setEducation} />
+      {errors.education && <Text style={styles.error}>{errors.education}</Text>}
+
+      <Field label="Years of Experience" value={experience}
+        onChangeText={setExperience} error={errors.experience}
+        keyboardType="numeric" />
+      <Field label="Cover Letter" value={coverLetter}
+        onChangeText={setCoverLetter} error={errors.coverLetter}
+        placeholder="Minimum 50 characters" />
+      <Field label="CV / Resume (file name or document)" value={cv}
+        onChangeText={setCv} error={errors.cv}
+        placeholder="e.g. John_Doe_CV.pdf" />
+
+      <TouchableOpacity style={styles.submit} onPress={validate}>
+        <Text style={styles.submitText}>Submit Application</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+// ===============================
 // MAIN APPLICATION
 // ===============================
 
@@ -545,6 +743,8 @@ export default function App() {
     Admission: <AdmissionForm />,
     Transfer: <TransferForm />,
     Checkout: <CheckoutForm />,
+    Appointment: <AppointmentForm />,
+    "Job Application": <JobApplicationForm />,
   };
 
   return (
